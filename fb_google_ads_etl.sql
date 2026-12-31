@@ -1,20 +1,20 @@
 /*
-  Тимчасова функція для декодування URL-encoded рядків (наприклад, summer%20sale -> summer sale).
-  Існує лише в межах поточної SQL-сесії (схема pg_temp).
+  Temporary function to decode URL-encoded strings (e.g., summer%20sale -> summer sale).
+  Exists only within the current SQL session (pg_temp schema).
 */
 CREATE OR REPLACE FUNCTION pg_temp.decode_url_part(p varchar)
 RETURNS varchar AS
 $$
--- Перетворюємо зібраний hex-рядок у байти (bytea) та читаємо як текст у кодуванні UTF-8
+-- Convert the assembled hex string to bytes (bytea) and decode as UTF-8 text
 SELECT convert_from(
         CAST(
           E'\\x' ||
           string_agg(
             CASE
-              -- Звичайний символ (довжина 1) кодуємо в hex
+              -- Encode a regular single character to hex
               WHEN length(r.m[1]) = 1
                 THEN encode(convert_to(r.m[1], 'SQL_ASCII'), 'hex')
-              -- Для URL-коду (%XX) беремо лише два символи hex-коду після %
+              -- For a URL-encoded sequence (%XX), extract only the two hex digits after %
               ELSE substring(r.m[1] from 2 for 2)
             END,
             ''
@@ -23,14 +23,14 @@ SELECT convert_from(
         'UTF8'
       )
 FROM regexp_matches(
-      -- Замінюємо "+" на пробіли та розбиваємо рядок на %XX-коди або окремі символи
+      -- Replace "+" with spaces and split the string into %XX sequences or individual characters
       replace($1, '+', ' '),
       '%[0-9a-f][0-9a-f]|.',
       'gi'
     ) AS r(m);
 $$ LANGUAGE SQL IMMUTABLE STRICT;
 
-/* 1. Об'єднання даних Facebook Ads та Google Ads в єдину структуру */
+/* 1. Combine Facebook Ads and Google Ads data into a unified structure */
 WITH all_ads_data AS (
     SELECT
         fabd.ad_date,
@@ -67,7 +67,7 @@ WITH all_ads_data AS (
     FROM google_ads_basic_daily
 ),
 
-/* 2. Витягування, нормалізація та декодування utm_campaign */
+/* 2. Extract, normalize, and decode utm_campaign */
 prepared_data AS (
     SELECT
         ad_date,
@@ -91,7 +91,7 @@ prepared_data AS (
     FROM all_ads_data
 )
 
-/* 3. Фінальна агрегація для вивантаження у CSV / Tableau */
+/* 3. Final aggregation for export to CSV / Tableau */
 SELECT
     ad_date,
     source,
