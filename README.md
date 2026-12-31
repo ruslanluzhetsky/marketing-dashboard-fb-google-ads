@@ -4,7 +4,7 @@ End-to-end marketing analytics project covering data exploration, ETL in SQL (DB
 
 🔗 **[View Interactive Dashboard on Tableau Public](https://public.tableau.com/views/marketing_ads_dashboard_fb_google/Dashboard1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)**
 
-![Dashboard Preview](dashboard_preview.png)
+![Dashboard Preview](dashboard_overview.png)
 
 ## 🎯 Business Goal
 Combine raw daily advertising data from multiple platforms into a unified analytical dataset and provide stakeholders with an interactive tool to answer key marketing questions:
