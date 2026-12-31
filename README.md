@@ -23,7 +23,7 @@ The raw database contained four tables:
 
 **Steps completed:**
 1. Joined Facebook daily stats with campaign and adset lookup tables to replace technical IDs with readable business names (`campaign_name`, `adset_name`).
-2. Added a `source` column (`Facebook` / `Google`) and combined both platforms using `UNION`.
+2. Added a `source` column (`Facebook` / `Google`) and combined both platforms using `UNION ALL`.
 3. Decoded URL query parameters to extract clean `utm_campaign` values.
 4. Handled missing numeric values with `COALESCE` and aggregated core metrics: `spend`, `clicks`, `impressions`, `reach`, `leads`, and `value`.
 
